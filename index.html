@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Nocturne Weather</title>
+    <meta
+      name="description"
+      content="A dark, map-first weather app powered by OpenWeatherMap and Leaflet."
+    />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;700;800&family=IBM+Plex+Sans:wght@400;500;600&display=swap"
+      rel="stylesheet"
+    />
+    <link
+      rel="stylesheet"
+      href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+      integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY="
+      crossorigin=""
+    />
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <div class="page-shell">
+      <header class="hero">
+        <div class="hero-copy">
+          <p class="eyebrow">Static Weather Desk</p>
+          <h1>Nocturne Weather</h1>
+          <p class="hero-text">
+            Search any city for current conditions, then watch the map lock on
+            to the location with a live pin and weather snapshot.
+          </p>
+          <div class="hero-tags" aria-label="App highlights">
+            <span>OpenWeather Geocoding</span>
+            <span>Leaflet Map</span>
+            <span>GitHub Pages Ready</span>
+          </div>
+        </div>
+
+        <form class="search-panel" id="searchForm" autocomplete="off">
+          <label class="sr-only" for="cityInput">Search for a city</label>
+          <div class="search-row">
+            <input
+              id="cityInput"
+              name="city"
+              type="text"
+              placeholder="Search a city, state, or country"
+              aria-describedby="feedback"
+            />
+            <button type="submit" id="searchButton">Track Weather</button>
+          </div>
+          <p class="search-hint">
+            Try a city like <span>Oslo</span>, <span>Chicago, US</span>, or
+            <span>Bandung, ID</span>.
+          </p>
+        </form>
+      </header>
+
+      <main class="dashboard">
+        <section class="weather-column">
+          <div class="feedback" id="feedback" aria-live="polite">
+            Add your OpenWeatherMap API key in <code>script.js</code>, then
+            search for a city.
+          </div>
+
+          <article class="weather-card" id="weatherCard" aria-live="polite">
+            <div class="card-topline">
+              <p class="section-label">Current Conditions</p>
+              <div class="unit-toggle" aria-label="Temperature unit toggle">
+                <button
+                  class="unit-button is-active"
+                  type="button"
+                  data-unit="celsius"
+                  aria-pressed="true"
+                >
+                  &deg;C
+                </button>
+                <button
+                  class="unit-button"
+                  type="button"
+                  data-unit="fahrenheit"
+                  aria-pressed="false"
+                >
+                  &deg;F
+                </button>
+              </div>
+            </div>
+
+            <div class="location-block">
+              <h2 id="cityName">Search for a city</h2>
+              <p id="locationMeta">Your weather details will appear here.</p>
+            </div>
+
+            <div class="temperature-block">
+              <img
+                id="weatherIcon"
+                class="weather-icon"
+                src=""
+                alt=""
+                hidden
+              />
+              <div class="temperature-copy">
+                <p class="temperature-reading" id="temperatureValue">--</p>
+                <p class="condition-text" id="conditionText">
+                  Waiting for a search.
+                </p>
+              </div>
+            </div>
+
+            <div class="detail-grid">
+              <div class="detail-card">
+                <span class="detail-label">Humidity</span>
+                <strong id="humidityValue">--</strong>
+              </div>
+              <div class="detail-card">
+                <span class="detail-label">Wind</span>
+                <strong id="windValue">--</strong>
+              </div>
+              <div class="detail-card">
+                <span class="detail-label">Feels Like</span>
+                <strong id="feelsLikeValue">--</strong>
+              </div>
+              <div class="detail-card">
+                <span class="detail-label">Coordinates</span>
+                <strong id="coordinatesValue">--</strong>
+              </div>
+            </div>
+
+            <p class="updated-at" id="updatedAt">No data loaded yet.</p>
+          </article>
+        </section>
+
+        <section class="map-column">
+          <div class="map-card">
+            <div class="map-heading">
+              <div>
+                <p class="section-label">City Location</p>
+                <h2>Interactive Map</h2>
+              </div>
+              <p class="map-caption" id="mapCaption">
+                Search for a city to drop a pin and center the map.
+              </p>
+            </div>
+            <div id="map" aria-label="Map showing the searched city"></div>
+          </div>
+        </section>
+      </main>
+
+      <footer class="site-footer">
+        <p>
+          Powered by OpenWeatherMap, Leaflet, and OpenStreetMap tiles.
+        </p>
+      </footer>
+    </div>
+
+    <noscript>
+      <p class="noscript-message">
+        This app needs JavaScript enabled to load weather data and the map.
+      </p>
+    </noscript>
+
+    <script
+      src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
+      integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo="
+      crossorigin=""
+    ></script>
+    <script src="script.js" defer></script>
+  </body>
+</html>
