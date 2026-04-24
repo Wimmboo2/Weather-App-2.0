@@ -51,6 +51,12 @@
             />
             <button type="submit" id="searchButton">Track Weather</button>
           </div>
+          <div class="search-alt">
+            <span class="search-alt-divider">or</span>
+            <button type="button" id="mapPickToggle" class="map-pick-btn">
+              📍 Pick from Map
+            </button>
+          </div>
           <p class="search-hint">
             Try a city like <span>Oslo</span>, <span>Chicago, US</span>, or
             <span>Bandung, ID</span>.
@@ -142,6 +148,10 @@
               <p class="map-caption" id="mapCaption">
                 Search for a city to drop a pin and center the map.
               </p>
+            </div>
+            <div class="map-pick-banner" id="mapPickBanner" hidden>
+              <p>🗺️ Click anywhere on the map to select a location</p>
+              <button type="button" id="mapPickCancel" class="map-pick-cancel">✕ Cancel</button>
             </div>
             <div id="map" aria-label="Map showing the searched city"></div>
           </div>

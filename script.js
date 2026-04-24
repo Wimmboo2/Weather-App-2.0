@@ -3,6 +3,7 @@ const API_KEY = "1473222926228789b9e93d3bada57653";
 
 // OpenWeatherMap endpoints used by this static app.
 const GEO_ENDPOINT = "https://api.openweathermap.org/geo/1.0/direct";
+const REVERSE_GEO_ENDPOINT = "https://api.openweathermap.org/geo/1.0/reverse";
 const WEATHER_ENDPOINT = "https://api.openweathermap.org/data/2.5/weather";
 
 // Sensible defaults for the first map render before a city search happens.
@@ -30,6 +31,10 @@ const elements = {
   updatedAt: document.getElementById("updatedAt"),
   weatherIcon: document.getElementById("weatherIcon"),
   mapCaption: document.getElementById("mapCaption"),
+  mapPickToggle: document.getElementById("mapPickToggle"),
+  mapPickBanner: document.getElementById("mapPickBanner"),
+  mapPickCancel: document.getElementById("mapPickCancel"),
+  mapContainer: document.getElementById("map"),
   unitButtons: document.querySelectorAll(".unit-button"),
 };
 
@@ -40,6 +45,7 @@ const state = {
   currentPlace: null,
   map: null,
   marker: null,
+  isPickingFromMap: false,
 };
 
 // A helper for turning two-letter country codes into friendlier labels.
@@ -266,6 +272,20 @@ async function fetchWeather(lat, lon) {
   return fetchJson(url);
 }
 
+// Reverse-geocode coordinates into a place name (best-effort).
+async function reverseGeocode(lat, lon) {
+  const url = `${REVERSE_GEO_ENDPOINT}?lat=${lat}&lon=${lon}&limit=1&appid=${API_KEY}`;
+  try {
+    const results = await fetchJson(url);
+    if (Array.isArray(results) && results.length > 0) {
+      return results[0];
+    }
+  } catch (_) {
+    // Reverse geocoding is best-effort — fall through to null.
+  }
+  return null;
+}
+
 // Lock the UI during searches so the user gets a clear loading state.
 function setLoading(isLoading) {
   elements.searchButton.disabled = isLoading;
@@ -325,6 +345,71 @@ function handleUnitChange(nextUnit) {
   }
 }
 
+// ---- Map-pick mode ------------------------------------------------
+
+// Toggle the visual state of map-pick mode.
+function setMapPickMode(enabled) {
+  state.isPickingFromMap = enabled;
+  elements.mapPickBanner.hidden = !enabled;
+  elements.mapPickToggle.classList.toggle("is-active", enabled);
+  elements.mapContainer.classList.toggle("is-picking", enabled);
+  elements.mapPickToggle.textContent = enabled
+    ? "✕ Cancel Picking"
+    : "\uD83D\uDCCD Pick from Map";
+}
+
+// Handle a click on the map while pick mode is active.
+async function handleMapClick(event) {
+  if (!state.isPickingFromMap) return;
+
+  const { lat, lng: lon } = event.latlng;
+
+  // Basic bounds check.
+  if (lat < -90 || lat > 90 || lon < -180 || lon > 180) {
+    setFeedback("Invalid coordinates. Try clicking on land or water.", "error");
+    return;
+  }
+
+  // Exit pick mode immediately so subsequent clicks are ignored.
+  setMapPickMode(false);
+  setLoading(true);
+  setFeedback(
+    `Fetching weather for ${lat.toFixed(2)}, ${lon.toFixed(2)}...`,
+    "loading",
+  );
+
+  try {
+    // Fetch weather and reverse-geocode in parallel.
+    const [weatherData, geoPlace] = await Promise.all([
+      fetchWeather(lat, lon),
+      reverseGeocode(lat, lon),
+    ]);
+
+    // Build a place object compatible with the existing state shape.
+    const place = geoPlace || {
+      name: `${lat.toFixed(2)}, ${lon.toFixed(2)}`,
+      lat,
+      lon,
+      country: "",
+      state: "",
+    };
+
+    state.currentPlace = place;
+    state.currentWeather = weatherData;
+
+    renderWeather();
+    updateMap(place, weatherData);
+    setFeedback(`Showing weather for ${place.name}.`, "success");
+  } catch (error) {
+    setFeedback(
+      error.message || "Unable to load weather for that location.",
+      "error",
+    );
+  } finally {
+    setLoading(false);
+  }
+}
+
 // Wire up event listeners once the DOM and Leaflet script are available.
 function initApp() {
   initMap();
@@ -340,6 +425,19 @@ function initApp() {
       handleUnitChange(button.dataset.unit);
     });
   });
+
+  // Map-pick toggle button.
+  elements.mapPickToggle.addEventListener("click", () => {
+    setMapPickMode(!state.isPickingFromMap);
+  });
+
+  // Cancel button inside the map banner.
+  elements.mapPickCancel.addEventListener("click", () => {
+    setMapPickMode(false);
+  });
+
+  // Listen for map clicks.
+  state.map.on("click", handleMapClick);
 }
 
 initApp();
